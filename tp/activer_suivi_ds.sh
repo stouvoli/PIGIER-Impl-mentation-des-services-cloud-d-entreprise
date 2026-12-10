@@ -4,20 +4,20 @@ set -euo pipefail
 TAG_KEY="Devoir"
 TAG_VALUE="${2:-DS-Ch1-5}"
 
-# Récupération du matricule (argument 1 ou saisie interactive)
-MATRICULE="${1:-}"
-if [[ -z "$MATRICULE" ]]; then
-  read -rp "Entrez votre matricule étudiant (8 chiffres) : " MATRICULE
+# Récupération et validation du matricule (argument 1 ou saisie interactive)
+RAW_MATRICULE="${1:-}"
+if [[ -z "$RAW_MATRICULE" ]]; then
+  read -r -p "Entrez votre matricule étudiant : " RAW_MATRICULE
 fi
-MATRICULE="$(echo "$MATRICULE" | tr -d '[:space:]')"
+MATRICULE="$(echo "$RAW_MATRICULE" | tr -d '[:space:]')"
 
-if [[ -z "$MATRICULE" ]]; then
-  echo "Erreur : le matricule ne peut pas être vide." >&2
+if [[ -z "$MATRICULE" ]] || ! [[ "$MATRICULE" =~ ^[0-9]+$ ]]; then
+  echo "Erreur : le matricule doit contenir uniquement des chiffres." >&2
   exit 1
 fi
 
 ACCOUNT_ID="$(aws sts get-caller-identity --no-cli-pager --query Account --output text)"
-REGION="${AWS_REGION:-$(aws configure get region)}"
+REGION="${AWS_REGION:-$(aws configure get region || true)}"
 
 if [[ -z "$REGION" ]]; then
   echo "Erreur : impossible de déterminer la région AWS active." >&2
